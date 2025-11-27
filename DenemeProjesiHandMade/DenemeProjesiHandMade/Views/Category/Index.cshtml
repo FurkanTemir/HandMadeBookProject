@@ -1,0 +1,49 @@
+﻿@using Deneme.Models.CategoryViewModels
+@model List<CategoryGetViewModel>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="list-group">
+            @foreach (var category in Model)
+            {
+                <a href="#" class="list-group-item list-group-item-action category-item"
+                   data-category-id="@category.Id">
+                    @category.CategoryName
+                </a>
+            }
+        </div>
+    </div>
+    <div class="col-md-9">
+        <div id="books-container">
+            <!-- Kitaplar burada görünecek -->
+            <div class="alert alert-info">Lütfen bir kategori seçiniz</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.category-item').click(function(e) {
+                e.preventDefault();
+
+                // Aktif kategoriyi gösterme
+                $('.category-item').removeClass('active');
+                $(this).addClass('active');
+
+                var categoryId = $(this).data('category-id');
+
+                // Kitapları yükle
+                $('#books-container').html('<div class="text-center"><i class="fas fa-spinner fa-spin fa-2x"></i> Yükleniyor...</div>');
+
+                $.get('@Url.Action("GetBooksByCategory", "Category")', { categoryId: categoryId })
+                    .done(function(data) {
+                        $('#books-container').html(data);
+                    })
+                    .fail(function() {
+                        $('#books-container').html('<div class="alert alert-danger">Kitaplar yüklenirken hata oluştu</div>');
+                    });
+            });
+        });
+    </script>
+}
